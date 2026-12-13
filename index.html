@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Jio Bharat B2 - Opera Test</title>
+<style>
+body {
+  margin: 4px;
+  padding: 0;
+  background: #111111;
+  color: #eeeeee;
+  font-family: sans-serif;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.box {
+  border: 1px solid #444444;
+  background: #1c1c1c;
+  padding: 5px;
+  margin-bottom: 6px;
+}
+.hdr {
+  font-weight: bold;
+  font-size: 12px;
+  color: #66ccff;
+  margin-bottom: 4px;
+}
+.pass { color: #44ff44; font-weight: bold; }
+.fail { color: #ff5555; font-weight: bold; }
+.warn { color: #ffcc33; font-weight: bold; }
+.mono {
+  font-family: monospace;
+  font-size: 10px;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  border: 1px solid #333333;
+  padding: 3px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 10px;
+}
+th {
+  background: #262626;
+  color: #cccccc;
+}
+canvas {
+  border: 1px solid #888888;
+  background: #000000;
+  display: block;
+  margin: 4px 0;
+}
+input, button {
+  font-size: 11px;
+  padding: 3px 5px;
+  margin: 2px 2px 2px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div class="hdr">Jio Bharat B2 Browser Report</div>
+  <noscript>
+    <div class="fail">CRITICAL: JavaScript is DISABLED or UNSUPPORTED.</div>
+  </noscript>
+  <table>
+    <tr><th>Test</th><th>Status</th><th>Result</th></tr>
+    <tr><td>1. User-Agent</td><td id="s_ua" class="warn">WAIT</td><td id="r_ua" class="mono">-</td></tr>
+    <tr><td>2. JavaScript</td><td id="s_js" class="fail">FAIL</td><td id="r_js" class="mono">Script did not run</td></tr>
+    <tr><td>3. setInterval</td><td id="s_iv" class="warn">WAIT</td><td id="r_iv" class="mono">Starting...</td></tr>
+    <tr><td>4. Canvas 2D</td><td id="s_cv" class="warn">WAIT</td><td id="r_cv" class="mono">-</td></tr>
+    <tr><td>5. Key Events</td><td id="s_ky" class="warn">WAIT</td><td id="r_ky" class="mono">Press keys</td></tr>
+    <tr><td>6. Screen Size</td><td id="s_sc" class="warn">WAIT</td><td id="r_sc" class="mono">-</td></tr>
+    <tr><td>7. Render Perf</td><td id="s_pf" class="warn">WAIT</td><td id="r_pf" class="mono">-</td></tr>
+    <tr><td>8. Page Reload</td><td id="s_rl" class="warn">WAIT</td><td id="r_rl" class="mono">-</td></tr>
+    <tr><td>9. Visibility</td><td id="s_vs" class="warn">WAIT</td><td id="r_vs" class="mono">-</td></tr>
+    <tr><td>10. 15s Timer</td><td id="s_lt" class="warn">WAIT</td><td id="r_lt" class="mono">Starting...</td></tr>
+    <tr><td>11. Keypad Capture</td><td id="s_kp" class="warn">WAIT</td><td id="r_kp" class="mono">No events yet</td></tr>
+  </table>
+  <div style="margin-top:4px;">
+    <strong>J2ME Browser Verdict:</strong>
+    <span id="verdict" class="warn">Testing (wait 4s + press keys)...</span>
+  </div>
+</div>
+
+<div class="box">
+  <div class="hdr">1 &amp; 2. Browser &amp; JS Environment</div>
+  <div id="ua_full" class="mono">User-Agent: unavailable</div>
+  <div id="js_caps" class="mono">JS capabilities: unavailable</div>
+</div>
+
+<div class="box">
+  <div class="hdr">3. setInterval Timer Check</div>
+  <div id="iv_start" class="mono">Started: -</div>
+  <div id="iv_info" class="mono">Ticks: 0 | Elapsed: 0 ms</div>
+  <div class="mono">Note: Proxy browsers stop timers after ~2s. Needs 16+ ticks (&gt;3.5s) for PASS.</div>
+  <button type="button" onclick="startTimerTest()">Restart Timer</button>
+  <button type="button" onclick="refreshReport()">Refresh UI</button>
+</div>
+
+<div class="box">
+  <div class="hdr">8, 9 &amp; 10. Reload, Visibility &amp; 15s Timer</div>
+  <div id="rl_badge" class="warn">Reload Check: initializing...</div>
+  <div id="rl_info" class="mono">Page Load #: - | Boot ID: - | Page Start: -</div>
+  <div id="rl_diff" class="mono">Reset vs Reload: checking...</div>
+  <div id="vs_info" class="mono">Visibility: checking...</div>
+  <div id="lt_start" class="mono">15s Timer Start: -</div>
+  <div id="lt_info" class="mono">15s Timer: 0/15s | Elapsed: 0 ms</div>
+  <button type="button" onclick="startLongTimerTest()">Restart 15s Timer</button>
+  <button type="button" onclick="clearReloadHistory()">Reset Load Counter</button>
+</div>
+
+<div class="box">
+  <div class="hdr">4 &amp; 7. Canvas 2D &amp; Render Benchmark</div>
+  <canvas id="cv" width="200" height="80">Canvas not supported</canvas>
+  <div id="cv_info" class="mono">Canvas: waiting...</div>
+  <div id="pf_info" class="mono">Perf: waiting...</div>
+  <button type="button" onclick="runCanvasTest()">Re-run Canvas</button>
+</div>
+
+<div class="box">
+  <div class="hdr">5. Keypad (keydown / keyup)</div>
+  <div>Focus box if keys do not register:</div>
+  <input id="keyBox" type="text" value="" placeholder="Select &amp; press keys" size="20">
+  <button type="button" onclick="clearKeys()">Clear</button>
+  <div id="ky_counts" class="mono">Down: 0 | Up: 0 | Press: 0</div>
+  <div id="ky_last" class="mono">Last: none</div>
+</div>
+
+<div class="box">
+  <div class="hdr">6. Screen &amp; Viewport Dimensions</div>
+  <div id="sc_info" class="mono">Waiting...</div>
+</div>
+
+<div class="box">
+  <div class="hdr">11. Keypad Capture Test (Opera 9.80 Safe)</div>
+  <div class="mono">Tests doc/win/input key events without blocking page scroll.</div>
+  <div>Focus box for input-focused test (press 2, 4, 6, 8, 5 &amp; D-pad):</div>
+  <input id="kpInput" type="text" value="" size="18">
+  <button type="button" onclick="clearKeypadCapture()">Clear Capture</button>
+  <table>
+    <tr><th>Target</th><th>Down</th><th>Up</th><th>Press</th><th>Last Code</th></tr>
+    <tr><td>document</td><td id="kp_d_d" class="mono">0</td><td id="kp_d_u" class="mono">0</td><td id="kp_d_p" class="mono">0</td><td id="kp_d_c" class="mono">-</td></tr>
+    <tr><td>window</td><td id="kp_w_d" class="mono">0</td><td id="kp_w_u" class="mono">0</td><td id="kp_w_p" class="mono">0</td><td id="kp_w_c" class="mono">-</td></tr>
+    <tr><td>input</td><td id="kp_i_d" class="mono">0</td><td id="kp_i_u" class="mono">0</td><td id="kp_i_p" class="mono">0</td><td id="kp_i_c" class="mono">-</td></tr>
+  </table>
+  <div id="kp_num" class="mono">Num Keys (2,4,6,8,5): none detected</div>
+  <div id="kp_dpad" class="mono">D-Pad Nav: none detected</div>
+  <div id="kp_inpval" class="mono">Input Value: "" (len 0)</div>
+  <div id="kp_log" class="mono">Log: no key events captured</div>
+</div>
+
+<script type="text/javascript">
+(function () {
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function setText(id, txt) {
+    var node = el(id);
+    if (!node) { return; }
+    if (typeof node.textContent !== "undefined") {
+      node.textContent = txt;
+    } else {
+      node.innerText = txt;
+    }
+  }
+
+  function setStatus(id, status, cls, detail) {
+    var sNode = el("s_" + id);
+    if (sNode) {
+      sNode.className = cls;
+      setText("s_" + id, status);
+    }
+    if (typeof detail !== "undefined") {
+      setText("r_" + id, detail);
+    }
+  }
+
+  function nowMs() {
+    return new Date().getTime();
+  }
+
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function pad3(n) {
+    if (n < 10) { return "00" + n; }
+    if (n < 100) { return "0" + n; }
+    return String(n);
+  }
+
+  function fmtTime(ms) {
+    var d = new Date(ms);
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()) + "." + pad3(d.getMilliseconds());
+  }
+
+  function bindEvt(target, name, fn) {
+    if (!target) { return; }
+    if (target.addEventListener) {
+      target.addEventListener(name, fn, false);
+    } else if (target.attachEvent) {
+      target.attachEvent("on" + name, fn);
+    } else {
+      var prev = target["on" + name];
+      target["on" + name] = function (e) {
+        if (typeof prev === "function") { prev.call(this, e); }
+        fn.call(this, e);
+      };
+    }
+  }
+
+  var state = {
+    jsOk: false,
+    ivPass: false,
+    cvPass: false,
+    kyDown: 0,
+    kyUp: 0,
+    kyPress: 0,
+    scPass: false,
+    pfPass: false
+  };
+
+  /* 8. Reload & Reset Tracking State */
+  var pageStartMs = nowMs();
+  var pageBootId = ((pageStartMs % 65535).toString(16).toUpperCase()) + "-" + Math.floor(Math.random() * 90 + 10);
+  var pageLoadCount = 1;
+  var prevStartMs = 0;
+  var prevBootId = "-";
+  var prevTick = 0;
+  var prevUnloadMs = 0;
+  var navTypeStr = "N/A";
+  var storeMethod = "none";
+  var timerRunCount = 0;
+
+  function readRawMeta() {
+    var raw = "";
+    try {
+      if (window.sessionStorage) {
+        var s = window.sessionStorage.getItem("b2_diag_v1");
+        if (s && s.indexOf("B2DIAG:") === 0) {
+          storeMethod = "sessionStorage";
+          raw = s;
+        }
+      }
+    } catch (e1) {}
+    if (!raw) {
+      try {
+        if (window.name && window.name.indexOf("B2DIAG:") === 0) {
+          storeMethod = (storeMethod === "none") ? "window.name" : storeMethod;
+          raw = window.name;
+        }
+      } catch (e2) {}
+    }
+    return raw;
+  }
+
+  function writeRawMeta(loadCnt, startMs, bootId, tick, unloadMs) {
+    var val = "B2DIAG:" + loadCnt + "|" + startMs + "|" + bootId + "|" + tick + "|" + unloadMs;
+    try {
+      if (window.sessionStorage) {
+        window.sessionStorage.setItem("b2_diag_v1", val);
+      }
+    } catch (e1) {}
+    try {
+      window.name = val;
+    } catch (e2) {}
+  }
+
+  function updateResetVsReload() {
+    var msg = "";
+    if (pageLoadCount === 1 && timerRunCount <= 1) {
+      msg = "INITIAL LOAD: Boot " + pageBootId + " | Load #1 | Timer Run #" + timerRunCount;
+    } else if (timerRunCount > 1) {
+      msg = "TIMER RESET ONLY (No Reload): Same Load #" + pageLoadCount + " (Boot " + pageBootId + ") | Timer Run #" + timerRunCount;
+    } else {
+      msg = "BROWSER PAGE RELOAD (Not Timer Reset): New Load #" + pageLoadCount + " (New Boot " + pageBootId + ", Prev " + prevBootId + ") | Timer Run #" + timerRunCount;
+    }
+    setText("rl_diff", "Reset vs Reload: " + msg);
+  }
+
+  function initReloadDetector() {
+    try {
+      if (window.performance && window.performance.navigation) {
+        var nt = window.performance.navigation.type;
+        navTypeStr = (nt === 1) ? "reload(1)" : (nt === 0 ? "navigate(0)" : "type(" + nt + ")");
+      } else if (window.performance && typeof window.performance.getEntriesByType === "function") {
+        var entries = window.performance.getEntriesByType("navigation");
+        if (entries && entries.length > 0 && entries[0].type) {
+          navTypeStr = String(entries[0].type);
+        }
+      }
+    } catch (eNav) {}
+
+    var raw = readRawMeta();
+    if (raw) {
+      var parts = raw.substring(7).split("|");
+      var parsedCnt = parseInt(parts[0], 10);
+      if (!isNaN(parsedCnt) && parsedCnt >= 1) {
+        pageLoadCount = parsedCnt + 1;
+        prevStartMs = parseInt(parts[1], 10) || 0;
+        prevBootId = parts[2] || "-";
+        prevTick = parseInt(parts[3], 10) || 0;
+        prevUnloadMs = parseInt(parts[4], 10) || 0;
+      }
+    }
+
+    writeRawMeta(pageLoadCount, pageStartMs, pageBootId, 0, 0);
+
+    var badge = el("rl_badge");
+    if (pageLoadCount > 1) {
+      var delta = prevStartMs > 0 ? (pageStartMs - prevStartMs) : 0;
+      var unloadNote = prevUnloadMs > 0 ? " | Unload fired" : " | No unload evt";
+      if (badge) { badge.className = "fail"; }
+      setText("rl_badge", "PAGE RELOAD DETECTED! Load #" + pageLoadCount + " (+" + delta + "ms, prev tick " + prevTick + "/40" + unloadNote + ")");
+      setStatus("rl", "WARN", "warn", "Reload #" + pageLoadCount + " (+" + delta + "ms)");
+    } else {
+      if (badge) { badge.className = "pass"; }
+      setText("rl_badge", "FIRST LOAD (No reload detected yet)");
+      setStatus("rl", "PASS", "pass", "Load #1 (Fresh)");
+    }
+
+    setText("rl_info", "Load #" + pageLoadCount + " | Boot: " + pageBootId + " | Start: " + fmtTime(pageStartMs) + " | Nav: " + navTypeStr + " | Store: " + storeMethod);
+    updateResetVsReload();
+
+    bindEvt(window, "beforeunload", function () {
+      writeRawMeta(pageLoadCount, pageStartMs, pageBootId, ivTicks, nowMs());
+    });
+    bindEvt(window, "pagehide", function () {
+      writeRawMeta(pageLoadCount, pageStartMs, pageBootId, ivTicks, nowMs());
+    });
+  }
+
+  window.clearReloadHistory = function () {
+    try {
+      if (window.sessionStorage) { window.sessionStorage.removeItem("b2_diag_v1"); }
+    } catch (e1) {}
+    try { window.name = ""; } catch (e2) {}
+    pageLoadCount = 1;
+    prevStartMs = 0;
+    prevBootId = "-";
+    prevTick = 0;
+    writeRawMeta(1, pageStartMs, pageBootId, ivTicks, 0);
+    var badge = el("rl_badge");
+    if (badge) { badge.className = "pass"; }
+    setText("rl_badge", "Load counter cleared (Load #1)");
+    setStatus("rl", "PASS", "pass", "Load #1 (Cleared)");
+    setText("rl_info", "Load #1 | Boot: " + pageBootId + " | Start: " + fmtTime(pageStartMs) + " | Nav: " + navTypeStr);
+    updateResetVsReload();
+  };
+
+  /* 9. Page Visibility Change Detector */
+  var visChanges = 0;
+  var visHiddenCount = 0;
+  var blurCount = 0;
+  var focusCount = 0;
+  var lastVisEvt = "none";
+
+  function getVisState() {
+    if (typeof document.visibilityState !== "undefined") { return String(document.visibilityState); }
+    if (typeof document.webkitVisibilityState !== "undefined") { return String(document.webkitVisibilityState); }
+    if (typeof document.hidden !== "undefined") { return document.hidden ? "hidden" : "visible"; }
+    if (typeof document.webkitHidden !== "undefined") { return document.webkitHidden ? "hidden" : "visible"; }
+    return "unsupported";
+  }
+
+  function updateVisDisplay() {
+    var cur = getVisState();
+    var cls = (visHiddenCount > 0) ? "warn" : (cur === "unsupported" ? "warn" : "pass");
+    var stat = (cur === "unsupported") ? "N/A" : (visHiddenCount > 0 ? "SEEN" : "OK");
+    setStatus("vs", stat, cls, cur + " (chg:" + visChanges + ", blur:" + blurCount + ")");
+    setText("vs_info", "Visibility: " + cur + " | Changes: " + visChanges + " (Hidden: " + visHiddenCount + ") | Blur/Focus: " + blurCount + "/" + focusCount + " | Last: " + lastVisEvt);
+  }
+
+  function initVisibilityDetector() {
+    var onVis = function () {
+      visChanges += 1;
+      var cur = getVisState();
+      if (cur === "hidden") { visHiddenCount += 1; }
+      lastVisEvt = cur + " @ " + fmtTime(nowMs());
+      updateVisDisplay();
+    };
+    bindEvt(document, "visibilitychange", onVis);
+    bindEvt(document, "webkitvisibilitychange", onVis);
+    bindEvt(window, "blur", function () {
+      blurCount += 1;
+      lastVisEvt = "blur @ " + fmtTime(nowMs());
+      updateVisDisplay();
+    });
+    bindEvt(window, "focus", function () {
+      focusCount += 1;
+      lastVisEvt = "focus @ " + fmtTime(nowMs());
+      updateVisDisplay();
+    });
+    updateVisDisplay();
+  }
+
+  function updateVerdict() {
+    var v = el("verdict");
+    if (!v) { return; }
+
+    var keysFull = (state.kyDown > 0 && state.kyUp > 0);
+    if (!state.cvPass) {
+      v.className = "fail";
+      setText("verdict", "NOT FEASIBLE (No Canvas 2D; likely Opera Mini OBML proxy)");
+    } else if (!state.ivPass) {
+      v.className = "warn";
+      setText("verdict", "PENDING / BLOCKED (Wait 4s; if timer freezes, proxy limits JS)");
+    } else if (state.kyDown === 0 && state.kyUp === 0 && state.kyPress === 0) {
+      v.className = "warn";
+      setText("verdict", "PARTIAL PASS - Press keypad/D-pad keys to finish Test 5");
+    } else if (!keysFull) {
+      v.className = "warn";
+      setText("verdict", "LIMITED (Missing keydown+keyup pair for real-time games)");
+    } else if (state.jsOk && state.ivPass && state.cvPass && state.pfPass && state.scPass && keysFull) {
+      v.className = "pass";
+      setText("verdict", "BROWSER CAPABLE (Local JS, Canvas 2D & keys work)");
+    }
+  }
+
+  /* 1. User-Agent */
+  function runUaTest() {
+    try {
+      var ua = (navigator && navigator.userAgent) ? String(navigator.userAgent) : "";
+      var plat = (navigator && navigator.platform) ? String(navigator.platform) : "-";
+      var app = (navigator && navigator.appName) ? String(navigator.appName) : "-";
+      var isMini = (ua.indexOf("Opera Mini") !== -1) || (ua.indexOf("OPR/") === -1 && ua.indexOf("Presto") !== -1);
+
+      if (ua.length > 0) {
+        var shortUa = ua.length > 36 ? ua.substring(0, 36) + "..." : ua;
+        setStatus("ua", "PASS", "pass", shortUa);
+        setText("ua_full", "UA: " + ua + " | Platform: " + plat + " | App: " + app + (isMini ? " [Proxy/Mini Detected]" : ""));
+      } else {
+        setStatus("ua", "FAIL", "fail", "Empty UA");
+      }
+    } catch (e) {
+      setStatus("ua", "FAIL", "fail", "Err: " + e.message);
+    }
+  }
+
+  /* 2. JavaScript Execution & Capabilities */
+  function runJsTest() {
+    try {
+      var hasJson = (typeof JSON !== "undefined" && typeof JSON.parse === "function");
+      var hasTyped = (typeof Uint8Array !== "undefined");
+      var hasMap = (typeof Array.prototype.map === "function");
+      var hasCanvasApi = (typeof document.createElement === "function");
+      state.jsOk = true;
+
+      var summary = "JSON:" + (hasJson ? "Y" : "N") +
+                    " TypedArr:" + (hasTyped ? "Y" : "N") +
+                    " ES5:" + (hasMap ? "Y" : "N");
+      setStatus("js", "PASS", "pass", summary);
+      setText("js_caps", "JS OK | " + summary + " | createElement:" + (hasCanvasApi ? "Y" : "N"));
+    } catch (e) {
+      setStatus("js", "FAIL", "fail", "Err: " + e.message);
+    }
+  }
+
+  /* 3. setInterval Execution */
+  var ivHandle = null;
+  var ivTicks = 0;
+  var ivStart = 0;
+  var ivMaxTicks = 40; /* 40 * 250ms = 10 seconds max */
+
+  function drawAnimBar(tick) {
+    if (!state.cvPass) { return; }
+    try {
+      var c = el("cv");
+      var ctx = c.getContext("2d");
+      if (!ctx) { return; }
+      var x = (tick * 10) % 180;
+      ctx.fillStyle = "#102040";
+      ctx.fillRect(2, 62, 196, 14);
+      ctx.fillStyle = "#44ff44";
+      ctx.fillRect(4 + x, 64, 14, 10);
+    } catch (e) {}
+  }
+
+  window.startTimerTest = function () {
+    try {
+      if (ivHandle !== null) {
+        clearInterval(ivHandle);
+        ivHandle = null;
+      }
+      if (typeof setInterval !== "function") {
+        setStatus("iv", "FAIL", "fail", "No setInterval");
+        setText("iv_info", "setInterval unavailable");
+        updateVerdict();
+        return;
+      }
+      ivTicks = 0;
+      ivStart = nowMs();
+      timerRunCount += 1;
+      state.ivPass = false;
+      setStatus("iv", "RUN", "warn", "0 ticks");
+      setText("iv_start", "Started: " + fmtTime(ivStart) + " (Timer Run #" + timerRunCount + ")");
+      setText("iv_info", "Ticks: 0 | Elapsed: 0 ms (running...)");
+      updateResetVsReload();
+
+      ivHandle = setInterval(function () {
+        ivTicks += 1;
+        var elapsed = nowMs() - ivStart;
+        var avg = ivTicks > 0 ? Math.round(elapsed / ivTicks) : 0;
+
+        writeRawMeta(pageLoadCount, pageStartMs, pageBootId, ivTicks, 0);
+        setText("iv_info", "Ticks: " + ivTicks + "/" + ivMaxTicks + " | Elapsed: " + elapsed + " ms | Avg: " + avg + " ms");
+        drawAnimBar(ivTicks);
+
+        if (ivTicks >= 16 && elapsed >= 3500) {
+          state.ivPass = true;
+          setStatus("iv", "PASS", "pass", ivTicks + "t / " + elapsed + "ms");
+        } else {
+          setStatus("iv", "RUN", "warn", ivTicks + "t / " + elapsed + "ms");
+        }
+
+        if (ivTicks >= ivMaxTicks) {
+          clearInterval(ivHandle);
+          ivHandle = null;
+          setText("iv_info", "Done: " + ivTicks + " ticks in " + elapsed + " ms (Avg " + avg + " ms)");
+        }
+        updateVerdict();
+      }, 250);
+    } catch (e) {
+      setStatus("iv", "FAIL", "fail", "Err: " + e.message);
+      updateVerdict();
+    }
+  };
+
+  /* 4 & 7. HTML5 Canvas 2D & Basic Rendering Performance */
+  window.runCanvasTest = function () {
+    try {
+      var c = el("cv");
+      if (!c || typeof c.getContext !== "function") {
+        state.cvPass = false;
+        state.pfPass = false;
+        setStatus("cv", "FAIL", "fail", "No getContext");
+        setStatus("pf", "FAIL", "fail", "No Canvas 2D");
+        setText("cv_info", "Canvas 2D not supported.");
+        setText("pf_info", "Perf skipped (no Canvas 2D).");
+        updateVerdict();
+        return;
+      }
+
+      var ctx = c.getContext("2d");
+      if (!ctx) {
+        state.cvPass = false;
+        state.pfPass = false;
+        setStatus("cv", "FAIL", "fail", "2d ctx null");
+        setStatus("pf", "FAIL", "fail", "2d ctx null");
+        setText("cv_info", "getContext('2d') returned null.");
+        updateVerdict();
+        return;
+      }
+
+      /* Draw visual verification pattern */
+      ctx.fillStyle = "#102040";
+      ctx.fillRect(0, 0, 200, 80);
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(1, 1, 198, 78);
+
+      ctx.fillStyle = "#ff4444";
+      ctx.fillRect(8, 8, 36, 24);
+
+      ctx.fillStyle = "#44ff44";
+      ctx.beginPath();
+      ctx.arc(70, 22, 12, 0, Math.PI * 2, false);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffcc33";
+      ctx.beginPath();
+      ctx.moveTo(92, 8);
+      ctx.lineTo(130, 34);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("CANVAS 2D OK", 10, 52);
+
+      /* Optional pixel readback test */
+      var pxInfo = "PixelRead:N";
+      try {
+        if (typeof ctx.getImageData === "function") {
+          var img = ctx.getImageData(12, 12, 1, 1);
+          if (img && img.data && img.data[0] > 150) {
+            pxInfo = "PixelRead:Y";
+          }
+        }
+      } catch (pxErr) {
+        pxInfo = "PixelRead:Err";
+      }
+
+      state.cvPass = true;
+      setStatus("cv", "PASS", "pass", "200x80 " + pxInfo);
+      setText("cv_info", "Canvas 2D active | " + pxInfo);
+
+      /* 7. Basic Rendering Performance Benchmark (200 small rects, bounded) */
+      var t0 = nowMs();
+      var ops = 0;
+      var colors = ["#ff3333", "#33ff33", "#3399ff", "#ffcc33"];
+      for (var i = 0; i < 200; i++) {
+        ctx.fillStyle = colors[i % 4];
+        ctx.fillRect(136 + ((i * 5) % 52), 8 + ((i * 3) % 40), 6, 6);
+        ops += 1;
+        if ((i % 25 === 0) && (nowMs() - t0 > 1000)) {
+          break;
+        }
+      }
+      var dt = nowMs() - t0;
+      if (dt < 1) { dt = 1; }
+      var opsSec = Math.round((ops * 1000) / dt);
+      state.pfPass = true;
+      setStatus("pf", "PASS", "pass", ops + " ops/" + dt + "ms");
+      setText("pf_info", "Drew " + ops + " rects in " + dt + " ms (~" + opsSec + " ops/s)");
+    } catch (e) {
+      state.cvPass = false;
+      state.pfPass = false;
+      setStatus("cv", "FAIL", "fail", "Err: " + e.message);
+      setStatus("pf", "FAIL", "fail", "Err");
+      setText("cv_info", "Canvas error: " + e.message);
+    }
+    updateVerdict();
+  };
+
+  /* 5. Keyboard Events */
+  function handleKey(evtType, e) {
+    var ev = e || window.event;
+    var code = 0;
+    var keyStr = "-";
+    if (ev) {
+      code = ev.keyCode || ev.which || ev.charCode || 0;
+      if (typeof ev.key !== "undefined") {
+        keyStr = String(ev.key);
+      }
+    }
+    if (evtType === "keydown") { state.kyDown += 1; }
+    if (evtType === "keyup") { state.kyUp += 1; }
+    if (evtType === "keypress") { state.kyPress += 1; }
+
+    setText("ky_counts", "Down: " + state.kyDown + " | Up: " + state.kyUp + " | Press: " + state.kyPress);
+    setText("ky_last", "Last: " + evtType + " | code=" + code + " | key=" + keyStr);
+
+    if (state.kyDown > 0 && state.kyUp > 0) {
+      setStatus("ky", "PASS", "pass", "D:" + state.kyDown + " U:" + state.kyUp + " (" + code + ")");
+    } else if (state.kyDown > 0 || state.kyPress > 0) {
+      setStatus("ky", "PART", "warn", "D:" + state.kyDown + " P:" + state.kyPress + " U:" + state.kyUp);
+    }
+    updateVerdict();
+  }
+
+  window.clearKeys = function () {
+    state.kyDown = 0;
+    state.kyUp = 0;
+    state.kyPress = 0;
+    setText("ky_counts", "Down: 0 | Up: 0 | Press: 0");
+    setText("ky_last", "Last: none");
+    setStatus("ky", "WAIT", "warn", "Press keys");
+    updateVerdict();
+  };
+
+  /* 6. Screen Dimensions */
+  function runScreenTest() {
+    try {
+      var iw = window.innerWidth || 0;
+      var ih = window.innerHeight || 0;
+      var cw = (document.documentElement && document.documentElement.clientWidth) ? document.documentElement.clientWidth : 0;
+      var ch = (document.documentElement && document.documentElement.clientHeight) ? document.documentElement.clientHeight : 0;
+      var sw = (window.screen && screen.width) ? screen.width : 0;
+      var sh = (window.screen && screen.height) ? screen.height : 0;
+      var aw = (window.screen && screen.availWidth) ? screen.availWidth : 0;
+      var ah = (window.screen && screen.availHeight) ? screen.availHeight : 0;
+      var dpr = (typeof window.devicePixelRatio !== "undefined") ? window.devicePixelRatio : "-";
+
+      var vw = iw || cw || sw;
+      var vh = ih || ch || sh;
+      if (vw > 0 && vh > 0) {
+        state.scPass = true;
+        setStatus("sc", "PASS", "pass", vw + "x" + vh + " (scr " + sw + "x" + sh + ")");
+      } else {
+        state.scPass = false;
+        setStatus("sc", "FAIL", "fail", "0x0 reported");
+      }
+      setText("sc_info",
+        "inner: " + iw + "x" + ih +
+        " | client: " + cw + "x" + ch +
+        " | screen: " + sw + "x" + sh +
+        " | avail: " + aw + "x" + ah +
+        " | DPR: " + dpr
+      );
+    } catch (e) {
+      state.scPass = false;
+      setStatus("sc", "FAIL", "fail", "Err: " + e.message);
+    }
+  }
+
+  /* 10. Separate 15-Second Timer Test */
+  var ltHandle = null;
+  var ltTicks = 0;
+  var ltStart = 0;
+  var ltMaxSecs = 15;
+
+  window.startLongTimerTest = function () {
+    try {
+      if (ltHandle !== null) {
+        clearInterval(ltHandle);
+        ltHandle = null;
+      }
+      if (typeof setInterval !== "function") {
+        setStatus("lt", "FAIL", "fail", "No setInterval");
+        setText("lt_info", "15s Timer: setInterval unavailable");
+        return;
+      }
+      ltTicks = 0;
+      ltStart = nowMs();
+      setStatus("lt", "RUN", "warn", "0/15s");
+      setText("lt_start", "15s Timer Start: " + fmtTime(ltStart));
+      setText("lt_info", "15s Timer: 0/15s | Elapsed: 0 ms (running...)");
+
+      ltHandle = setInterval(function () {
+        ltTicks += 1;
+        var elapsed = nowMs() - ltStart;
+        setText("lt_info", "15s Timer: " + ltTicks + "/" + ltMaxSecs + "s | Elapsed: " + elapsed + " ms");
+
+        if (ltTicks >= ltMaxSecs || elapsed >= 15000) {
+          clearInterval(ltHandle);
+          ltHandle = null;
+          setStatus("lt", "PASS", "pass", ltTicks + "s / " + elapsed + "ms");
+          setText("lt_info", "15s Timer DONE: " + ltTicks + "s in " + elapsed + " ms");
+        } else {
+          setStatus("lt", "RUN", "warn", ltTicks + "/15s (" + elapsed + "ms)");
+        }
+      }, 1000);
+    } catch (e) {
+      setStatus("lt", "FAIL", "fail", "Err: " + e.message);
+    }
+  };
+
+  /* 11. Keypad Capture Test (Opera 9.80 / Legacy Compatible, Non-Blocking) */
+  var kpData = {
+    doc: { d: 0, u: 0, p: 0, last: "-" },
+    win: { d: 0, u: 0, p: 0, last: "-" },
+    inp: { d: 0, u: 0, p: 0, last: "-" },
+    num: { "2": "", "4": "", "6": "", "8": "", "5": "" },
+    dpad: { "UP": "", "DOWN": "", "LEFT": "", "RIGHT": "", "OK": "", "SOFT": "" },
+    logs: [],
+    inpValCount: 0
+  };
+
+  function renderKeypadCapture() {
+    var d = kpData.doc;
+    var w = kpData.win;
+    var i = kpData.inp;
+
+    setText("kp_d_d", String(d.d));
+    setText("kp_d_u", String(d.u));
+    setText("kp_d_p", String(d.p));
+    setText("kp_d_c", d.last);
+
+    setText("kp_w_d", String(w.d));
+    setText("kp_w_u", String(w.u));
+    setText("kp_w_p", String(w.p));
+    setText("kp_w_c", w.last);
+
+    setText("kp_i_d", String(i.d));
+    setText("kp_i_u", String(i.u));
+    setText("kp_i_p", String(i.p));
+    setText("kp_i_c", i.last);
+
+    var numList = ["2", "4", "6", "8", "5"];
+    var numOut = [];
+    var nIdx;
+    for (nIdx = 0; nIdx < numList.length; nIdx++) {
+      var nk = numList[nIdx];
+      if (kpData.num[nk]) {
+        numOut.push(nk + ":" + kpData.num[nk]);
+      }
+    }
+    setText("kp_num", "Num Keys (2,4,6,8,5): " + (numOut.length > 0 ? numOut.join(" | ") : "none detected"));
+
+    var dpList = ["UP", "DOWN", "LEFT", "RIGHT", "OK", "SOFT"];
+    var dpOut = [];
+    var dIdx;
+    for (dIdx = 0; dIdx < dpList.length; dIdx++) {
+      var dk = dpList[dIdx];
+      if (kpData.dpad[dk]) {
+        dpOut.push(dk + ":" + kpData.dpad[dk]);
+      }
+    }
+    setText("kp_dpad", "D-Pad Nav: " + (dpOut.length > 0 ? dpOut.join(" | ") : "none detected (browser handles scroll)"));
+
+    var inpEl = el("kpInput");
+    var valStr = inpEl ? String(inpEl.value || "") : "";
+    setText("kp_inpval", "Input Value: \"" + valStr + "\" (len " + valStr.length + ", inputEvts:" + kpData.inpValCount + ")");
+
+    setText("kp_log", "Log: " + (kpData.logs.length > 0 ? kpData.logs.join(" ; ") : "no key events captured"));
+
+    var totalDown = d.d + w.d + i.d;
+    var totalUp = d.u + w.u + i.u;
+    var totalPress = d.p + w.p + i.p;
+    var hasFullPair = (d.d > 0 && d.u > 0) || (w.d > 0 && w.u > 0) || (i.d > 0 && i.u > 0);
+
+    if (hasFullPair) {
+      setStatus("kp", "PASS", "pass", "doc(" + d.d + "/" + d.u + ") win(" + w.d + "/" + w.u + ") inp(" + i.d + "/" + i.u + ")");
+    } else if (totalDown > 0 || totalUp > 0 || totalPress > 0) {
+      setStatus("kp", "PART", "warn", "D:" + totalDown + " U:" + totalUp + " P:" + totalPress);
+    } else if (kpData.inpValCount > 0 || valStr.length > 0) {
+      setStatus("kp", "PART", "warn", "Input val only (no key evts)");
+    } else {
+      setStatus("kp", "WAIT", "warn", "No events yet");
+    }
+  }
+
+  function classifyCapturedKey(kc, cc, w, keyStr) {
+    var code = kc || w || cc || 0;
+    if (keyStr === "2" || kc === 50 || cc === 50 || w === 50 || kc === 98) {
+      kpData.num["2"] = String(code);
+    } else if (keyStr === "4" || kc === 52 || cc === 52 || w === 52 || kc === 100) {
+      kpData.num["4"] = String(code);
+    } else if (keyStr === "6" || kc === 54 || cc === 54 || w === 54 || kc === 102) {
+      kpData.num["6"] = String(code);
+    } else if (keyStr === "8" || kc === 56 || cc === 56 || w === 56 || kc === 104) {
+      kpData.num["8"] = String(code);
+    } else if (keyStr === "5" || kc === 53 || cc === 53 || w === 53 || kc === 101) {
+      kpData.num["5"] = String(code);
+    }
+
+    if (keyStr === "ArrowUp" || keyStr === "Up" || kc === 38 || w === 38) {
+      kpData.dpad["UP"] = String(code);
+    } else if (keyStr === "ArrowDown" || keyStr === "Down" || kc === 40 || w === 40) {
+      kpData.dpad["DOWN"] = String(code);
+    } else if (keyStr === "ArrowLeft" || keyStr === "Left" || kc === 37 || w === 37) {
+      kpData.dpad["LEFT"] = String(code);
+    } else if (keyStr === "ArrowRight" || keyStr === "Right" || kc === 39 || w === 39) {
+      kpData.dpad["RIGHT"] = String(code);
+    } else if (keyStr === "Enter" || keyStr === "Select" || kc === 13 || w === 13 || kc === 23 || w === 23) {
+      kpData.dpad["OK"] = String(code);
+    } else if (keyStr === "SoftLeft" || keyStr === "SoftRight" || kc === 112 || kc === 113) {
+      kpData.dpad["SOFT"] = String(code);
+    }
+  }
+
+  function captureKeyEvent(targetName, evtType, e) {
+    var ev = e || window.event;
+    var kc = 0;
+    var cc = 0;
+    var w = 0;
+    var keyStr = "-";
+    if (ev) {
+      kc = ev.keyCode || 0;
+      cc = ev.charCode || 0;
+      w = ev.which || 0;
+      if (typeof ev.key !== "undefined") {
+        keyStr = String(ev.key);
+      }
+    }
+    var primaryCode = kc || w || cc || 0;
+    var slot = kpData[targetName];
+    if (slot) {
+      if (evtType === "keydown") { slot.d += 1; }
+      if (evtType === "keyup") { slot.u += 1; }
+      if (evtType === "keypress") { slot.p += 1; }
+      slot.last = String(primaryCode) + (keyStr !== "-" ? "(" + keyStr + ")" : "");
+    }
+
+    classifyCapturedKey(kc, cc, w, keyStr);
+
+    var entry = targetName + ":" + evtType + " kc=" + kc + " cc=" + cc + " w=" + w + (keyStr !== "-" ? " k=" + keyStr : "");
+    kpData.logs.unshift(entry);
+    if (kpData.logs.length > 5) {
+      kpData.logs.pop();
+    }
+
+    renderKeypadCapture();
+  }
+
+  window.clearKeypadCapture = function () {
+    kpData.doc = { d: 0, u: 0, p: 0, last: "-" };
+    kpData.win = { d: 0, u: 0, p: 0, last: "-" };
+    kpData.inp = { d: 0, u: 0, p: 0, last: "-" };
+    kpData.num = { "2": "", "4": "", "6": "", "8": "", "5": "" };
+    kpData.dpad = { "UP": "", "DOWN": "", "LEFT": "", "RIGHT": "", "OK": "", "SOFT": "" };
+    kpData.logs = [];
+    kpData.inpValCount = 0;
+    var inpEl = el("kpInput");
+    if (inpEl) { inpEl.value = ""; }
+    renderKeypadCapture();
+  };
+
+  function initKeypadCaptureTest() {
+    bindEvt(document, "keydown", function (e) { captureKeyEvent("doc", "keydown", e); });
+    bindEvt(document, "keyup", function (e) { captureKeyEvent("doc", "keyup", e); });
+    bindEvt(document, "keypress", function (e) { captureKeyEvent("doc", "keypress", e); });
+
+    bindEvt(window, "keydown", function (e) { captureKeyEvent("win", "keydown", e); });
+    bindEvt(window, "keyup", function (e) { captureKeyEvent("win", "keyup", e); });
+    bindEvt(window, "keypress", function (e) { captureKeyEvent("win", "keypress", e); });
+
+    var inpEl = el("kpInput");
+    if (inpEl) {
+      bindEvt(inpEl, "keydown", function (e) { captureKeyEvent("inp", "keydown", e); });
+      bindEvt(inpEl, "keyup", function (e) { captureKeyEvent("inp", "keyup", e); });
+      bindEvt(inpEl, "keypress", function (e) { captureKeyEvent("inp", "keypress", e); });
+      bindEvt(inpEl, "input", function () {
+        kpData.inpValCount += 1;
+        renderKeypadCapture();
+      });
+      bindEvt(inpEl, "change", function () {
+        kpData.inpValCount += 1;
+        renderKeypadCapture();
+      });
+    }
+    renderKeypadCapture();
+  }
+
+  window.refreshReport = function () {
+    updateVerdict();
+    updateVisDisplay();
+    updateResetVsReload();
+    renderKeypadCapture();
+  };
+
+  /* Initialize all tests */
+  initReloadDetector();
+  initVisibilityDetector();
+  runUaTest();
+  runJsTest();
+  runScreenTest();
+  window.runCanvasTest();
+
+  bindEvt(document, "keydown", function (e) { handleKey("keydown", e); });
+  bindEvt(document, "keyup", function (e) { handleKey("keyup", e); });
+  bindEvt(document, "keypress", function (e) { handleKey("keypress", e); });
+
+  initKeypadCaptureTest();
+  window.startTimerTest();
+  window.startLongTimerTest();
+  updateVerdict();
+})();
+</script>
+</body>
+</html>
